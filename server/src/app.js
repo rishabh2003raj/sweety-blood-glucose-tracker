@@ -3,7 +3,11 @@ import cors from 'cors';
 
 import { authRoutes } from './routes/auth.js';
 import { readingRoutes } from './routes/readings.js';
-import { requireAuth } from './middleware/auth.js';
+import { reportRoutes } from './routes/reports.js';
+
+import {
+  requireAuth
+} from './middleware/auth.js';
 
 import {
   ApiError,
@@ -27,7 +31,7 @@ export function createApp(db, config) {
     })
   );
 
-  // Health check endpoint
+  // Health check
   app.get('/api/health', (req, res) => {
     res.json({
       status: 'ok',
@@ -41,14 +45,21 @@ export function createApp(db, config) {
     authRoutes(db, config)
   );
 
-  // Protected glucose reading routes
+  // Protected reading routes
   app.use(
     '/api/readings',
     requireAuth(config.jwtSecret),
     readingRoutes(db, config)
   );
 
-  // Handle unknown endpoints
+  // Protected report routes
+  app.use(
+    '/api/reports',
+    requireAuth(config.jwtSecret),
+    reportRoutes(db, config)
+  );
+
+  // Unknown endpoints
   app.use((req, res, next) => {
     next(
       new ApiError(404, 'Endpoint not found.')
