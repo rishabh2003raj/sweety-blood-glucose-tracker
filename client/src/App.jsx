@@ -1,8 +1,11 @@
-import { useEffect, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useState
+} from 'react';
 
-import AuthForm, {
-  Brand
-} from './AuthForm';
+import AuthForm from './AuthForm';
+import Dashboard from './Dashboard';
 
 const storageKey = 'sweety.session';
 
@@ -43,48 +46,24 @@ export default function App() {
     }
   }
 
+  const logout = useCallback(() => {
+    updateSession(null);
+  }, []);
+
   useEffect(() => {
     document.title = session
-      ? 'Sweety | Welcome'
-      : 'Sweety | Login';
+      ? 'Sweety | My readings'
+      : 'Sweety | Welcome';
   }, [session]);
 
-  if (!session) {
-    return (
-      <AuthForm
-        onAuthenticated={updateSession}
-      />
-    );
-  }
-
-  return (
-    <main className="auth-shell">
-
-      <section className="auth-card">
-
-        <Brand />
-
-        <div className="auth-heading">
-
-          <h1>
-            Welcome, {session.user.name}
-          </h1>
-
-          <p>
-            You have successfully logged in.
-          </p>
-
-        </div>
-
-        <button
-          className="secondary full"
-          onClick={() => updateSession(null)}
-        >
-          Log out
-        </button>
-
-      </section>
-
-    </main>
+  return session ? (
+    <Dashboard
+      session={session}
+      onLogout={logout}
+    />
+  ) : (
+    <AuthForm
+      onAuthenticated={updateSession}
+    />
   );
 }
