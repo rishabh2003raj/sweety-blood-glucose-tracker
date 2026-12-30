@@ -2,6 +2,8 @@ import express from 'express';
 import cors from 'cors';
 
 import { authRoutes } from './routes/auth.js';
+import { readingRoutes } from './routes/readings.js';
+import { requireAuth } from './middleware/auth.js';
 
 import {
   ApiError,
@@ -37,6 +39,13 @@ export function createApp(db, config) {
   app.use(
     '/api/auth',
     authRoutes(db, config)
+  );
+
+  // Protected glucose reading routes
+  app.use(
+    '/api/readings',
+    requireAuth(config.jwtSecret),
+    readingRoutes(db, config)
   );
 
   // Handle unknown endpoints
