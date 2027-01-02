@@ -375,6 +375,51 @@ inside the dedicated test database.
 - The current implementation stores the token in
   localStorage for simplicity.
 
+## Docker Setup
+
+The application supports Docker-based deployment using
+three containers:
+
+- React frontend served through Nginx
+- Node.js and Express backend
+- PostgreSQL database with persistent storage
+
+### Run with Docker
+
+Copy the root .env.example file to .env and configure
+the database password and JWT secret.
+
+```bash
+docker compose up -d --build
+```
+
+Open http://localhost:8080.
+
+### Seed Demo Data
+
+```bash
+docker compose exec sweety-api npm run seed
+```
+
+### Stop the Application
+
+```bash
+docker compose down
+```
+
+Database records are retained in a named Docker volume.
+
+### Docker Features
+
+- Multi-stage frontend build
+- Independent backend container
+- Nginx reverse proxy
+- Automatic service discovery
+- Database health checks
+- Persistent PostgreSQL volume
+- Private environment configuration
+- Database backup and restore support
+
 ### Future Improvements
 
 - Glucose trend charts
@@ -382,7 +427,6 @@ inside the dedicated test database.
 - Secure HttpOnly cookie-based authentication
 - API rate limiting
 - Password reset functionality
-- Docker-based deployment
 - Doctor and patient roles
 - Detailed accessibility testing
 - Production database migrations and monitoring
