@@ -1,0 +1,70 @@
+name: sweety-compose
+
+services:
+
+  # PostgreSQL database
+  sweety-db:
+    image: postgres:16
+
+    environment:
+      POSTGRES_USER: sweety
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD}
+      POSTGRES_DB: sweety
+
+    volumes:
+      - sweety_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U sweety -d sweety"]
+      interval: 5s
+      timeout: 5s
+      retries: 12
+      start_period: 10s
+
+  # Node.js Express backend
+  sweety-api:
+    build:
+      context: ./server
+      dockerfile: Dockerfile
+
+    image: sweety-api:1.0
+
+    environment:
+      PORT: 4000
+      DATABASE_URL: postgresql://sweety:${POSTGRES_PASSWORD}@sweety-db:5432/sweety
+      JWT_SECRET: ${JWT_SECRET}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:-http://localhost:8080}
+      APP_TIME_ZONE: Asia/Kolkata
+
+    command:
+      - sh
+      - -c
+      - npm run db:setup && exec node src/index.js
+
+    depends_on:
+      sweety-db:
+        condition: service_healthy
+
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4000/api/health').then(r=>{if(!r.ok)process.exit(1)}).catch(()=>process.exit(1))"]
+      interval: 10s
+      timeout: 5s
+      retries: 6
+
+  # React frontend with Nginx
+  sweety-web:
+    build:
+      context: ./client
+      dockerfile: Dockerfile
+
+    image: sweety-client:1.0
+
+    ports:
+      - "127.0.0.1:8080:80"
+
+    depends_on:
+      sweety-api:
+        condition: service_healthy
+
+volumes:
+  sweety_data:
