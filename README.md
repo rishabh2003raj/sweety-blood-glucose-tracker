@@ -420,6 +420,26 @@ Database records are retained in a named Docker volume.
 - Private environment configuration
 - Database backup and restore support
 
+## Docker Hub Images
+
+The frontend and backend Docker images are available
+on Docker Hub.
+
+| Image | Docker Hub Repository |
+|---|---|
+| Backend | rishabhdocker2003/sweety-api:1.0 |
+| Frontend | rishabhdocker2003/sweety-client:1.0 |
+
+### Pull the images
+
+```bash
+docker pull rishabhdocker2003/sweety-api:1.0
+docker pull rishabhdocker2003/sweety-client:1.0
+```
+
+The application uses separate frontend, backend and
+PostgreSQL containers managed through Docker Compose.
+
 ### Future Improvements
 
 - Glucose trend charts
