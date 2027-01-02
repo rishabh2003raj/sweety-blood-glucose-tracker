@@ -1,0 +1,66 @@
+name: sweety-deploy
+
+services:
+
+  sweety-db:
+    image: postgres:16
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: sweety
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Required}
+      POSTGRES_DB: sweety
+
+    volumes:
+      - sweety_data:/var/lib/postgresql/data
+
+    healthcheck:
+      test: ["CMD", "pg_isready", "-h", "127.0.0.1", "-U", "sweety", "-d", "sweety"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  sweety-api:
+    image: rishabhdocker2003/sweety-api:1.0
+    restart: unless-stopped
+
+    environment:
+      NODE_ENV: production
+      PORT: 4000
+      DATABASE_URL: postgresql://sweety:${POSTGRES_PASSWORD}@sweety-db:5432/sweety
+      JWT_SECRET: ${JWT_SECRET:?Required}
+      CLIENT_ORIGIN: ${CLIENT_ORIGIN:?Required}
+      APP_TIME_ZONE: Asia/Kolkata
+
+    depends_on:
+      sweety-db:
+        condition: service_healthy
+
+    command:
+      - sh
+      - -c
+      - npm run db:setup && exec node src/index.js
+
+    healthcheck:
+      test:
+        - CMD
+        - node
+        - -e
+        - "fetch('http://127.0.0.1:4000/api/health').then(r => process.exit(r.ok ? 0 : 1)).catch(() => process.exit(1))"
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  sweety-web:
+    image: rishabhdocker2003/sweety-client:1.0
+    restart: unless-stopped
+
+    ports:
+      - "127.0.0.1:8081:80"
+
+    depends_on:
+      sweety-api:
+        condition: service_healthy
+
+volumes:
+  sweety_data:
